@@ -1,0 +1,165 @@
+[gd_scene load_steps=13 format=3 uid="uid://cqvvt61t4hbkb"]
+
+[ext_resource type="Script" uid="uid://cf61r6b6r6u2e" path="res://scene_manager.gd" id="1"]
+[ext_resource type="Script" uid="uid://bis006ah5xtto" path="res://sensor_controller.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://8yh7ogd3yuyl" path="res://roboc_controller.gd" id="2_h2yge"]
+[ext_resource type="Material" uid="uid://b5gvkfs5vmqdl" path="res://Material/rojo_transparente.tres" id="4_1bvp3"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_ig7tw"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ig7tw"]
+top_radius = 0.15
+bottom_radius = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h2yge"]
+albedo_color = Color(0, 0, 1, 1)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ig7tw"]
+height = 0.3
+radius = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1bvp3"]
+transparency = 1
+albedo_color = Color(1, 0, 0, 0.5137255)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lquwl"]
+transparency = 1
+albedo_color = Color(0, 1, 0, 0.5019608)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7mycd"]
+material = SubResource("StandardMaterial3D_lquwl")
+bottom_radius = 0.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_272bh"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.9985705, -0.049846705, 0.019289412, -0.00047372977, 0.35262677, 0.9357639, -0.053446714, -0.9344355, 0.35209906, 0.8191848, 14.876339, 8.613523)
+current = true
+
+[node name="scene_manager" type="Node3D" parent="." node_paths=PackedStringArray("robot", "goal")]
+script = ExtResource("1")
+obstacle_height = 0.5
+robot = NodePath("../roboC")
+goal = NodePath("../Goal")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="SensorPositions" type="Label" parent="UI"]
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 420.0
+offset_bottom = 420.0
+text = "Sensors (global):"
+
+[node name="RoboCPosition" type="Label" parent="UI"]
+offset_left = 12.0
+offset_top = 24.0
+offset_right = 420.0
+offset_bottom = 44.0
+text = "RoboC: (0, 0, 0)"
+
+[node name="StartAlignButton" type="Button" parent="UI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -36.0
+offset_right = 180.0
+offset_bottom = -12.0
+text = "Align & Move"
+
+[node name="RestartButton" type="Button" parent="UI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -72.0
+offset_right = 180.0
+offset_bottom = -48.0
+text = "Restart"
+
+[node name="GoalReached" type="Label" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -20.0
+offset_right = 200.0
+offset_bottom = 20.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(100, 0, 0, 0, -4.371139e-06, 100, 0, -100, -4.371139e-06, 0, 0, 0)
+mesh = SubResource("QuadMesh_ig7tw")
+skeleton = NodePath("")
+
+[node name="roboC" type="RigidBody3D" parent="." node_paths=PackedStringArray("front_sensor", "start_button", "goal", "restart_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.167, 0.1, -6.386)
+collision_mask = 7
+axis_lock_linear_y = true
+axis_lock_angular_x = true
+axis_lock_angular_z = true
+gravity_scale = 0.0
+contact_monitor = true
+max_contacts_reported = 4
+script = ExtResource("2_h2yge")
+front_sensor = NodePath("sensor1")
+sensor_radius = 0.25
+start_button = NodePath("../UI/StartAlignButton")
+restart_button = NodePath("../UI/RestartButton")
+goal = NodePath("../Goal")
+goal_label = NodePath("../UI/GoalReached")
+advance_distance = 0.5
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="roboC"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 0.1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CylinderMesh_ig7tw")
+surface_material_override/0 = SubResource("StandardMaterial3D_h2yge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="roboC"]
+shape = SubResource("CylinderShape3D_ig7tw")
+
+[node name="sensor1" type="Node3D" parent="roboC"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.2, 0.02, 0)
+script = ExtResource("2_0xm2m")
+slice_radius = 0.5
+slice_angle_deg = 30.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.44804, -0.37542072, 0.8113689, 0, 0.9075577, 0.41992733, -0.8940135, -0.18814424, 0.40662217, 0, 3.5182352, 0)
+shadow_enabled = true
+
+[node name="limites" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -12, 1, 12)
+
+[node name="CSGPolygon3D" type="CSGPolygon3D" parent="limites"]
+layers = 2
+use_collision = true
+collision_layer = 2
+collision_mask = 0
+polygon = PackedVector2Array(0, 0, 0, 24, 24, 24, 24, 0)
+material = SubResource("StandardMaterial3D_1bvp3")
+
+[node name="CSGPolygon3D" type="CSGPolygon3D" parent="limites/CSGPolygon3D"]
+operation = 2
+polygon = PackedVector2Array(1, 1, 1, 23, 23, 23, 23, 1)
+material = ExtResource("4_1bvp3")
+
+[node name="Goal" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Goal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CylinderMesh_7mycd")
+
+[node name="GoalBody" type="StaticBody3D" parent="Goal"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Goal/GoalBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CylinderShape3D_272bh")
